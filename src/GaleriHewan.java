@@ -176,8 +176,6 @@ public class GaleriHewan extends JFrame {
 
         // Border awal disimpan agar bisa dipulihkan persis saat kursor keluar
         Border borderAwal = labelGambar.getBorder();
-        // Warna teks awal disimpan supaya hover tidak mengubah warna secara permanen
-        Color warnaTeksAwal = null;
 
         // Label suara ditampilkan di bawah gambar dengan huruf tebal
         JLabel labelSuara = new JLabel(suara);
@@ -186,7 +184,7 @@ public class GaleriHewan extends JFrame {
         // Label suara ikut diratakan tengah agar sejajar dengan gambar
         labelSuara.setAlignmentX(Component.CENTER_ALIGNMENT);
         // Warna awal label suara dicatat sebagai acuan saat hover berakhir
-        warnaTeksAwal = labelSuara.getForeground();
+        Color warnaTeksAwal = labelSuara.getForeground();
 
         // Warna dan border awal disalin ke variabel final agar dapat dipakai di dalam inner class
         final Border borderNormal = borderAwal;
