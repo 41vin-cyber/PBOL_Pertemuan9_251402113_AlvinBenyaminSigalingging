@@ -1,14 +1,26 @@
+// Komponen Swing (JFrame, JPanel, JLabel, JOptionPane, dll.) diambil dari satu paket utama
 import javax.swing.*;
+// Tipe Border dipakai untuk menyimpan dan memulihkan border gambar saat hover
 import javax.swing.border.Border;
+// EmptyBorder dipakai untuk memberi padding pada panel dan kartu
 import javax.swing.border.EmptyBorder;
+// LineBorder dipakai untuk membuat border biru saat gambar disorot
 import javax.swing.border.LineBorder;
+// Kelas AWT (Color, Font, Layout, Image, Cursor) dibutuhkan untuk pengaturan tampilan
 import java.awt.*;
+// InputEvent menyediakan konstanta tombol modifier untuk shortcut keyboard
 import java.awt.event.InputEvent;
+// KeyEvent menyediakan konstanta tombol keyboard yang dipakai sebagai accelerator
 import java.awt.event.KeyEvent;
+// MouseAdapter dipakai agar hanya event mouse yang diperlukan yang perlu ditulis
 import java.awt.event.MouseAdapter;
+// MouseEvent membawa informasi event mouse seperti posisi dan tombol yang ditekan
 import java.awt.event.MouseEvent;
+// WindowAdapter dipakai agar hanya event jendela yang diperlukan yang perlu ditulis
 import java.awt.event.WindowAdapter;
+// WindowEvent membawa informasi event jendela seperti aksi tutup
 import java.awt.event.WindowEvent;
+// BufferedImage dipakai untuk menggambar ikon aplikasi langsung di memori
 import java.awt.image.BufferedImage;
 
 /**

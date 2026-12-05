@@ -1,3 +1,4 @@
+// UIManager dipakai untuk memasang Look and Feel sistem operasi sebelum UI dibangun
 import javax.swing.UIManager;
 
 /**
