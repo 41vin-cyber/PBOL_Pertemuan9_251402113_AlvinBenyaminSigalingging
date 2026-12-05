@@ -1,15 +1,24 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+import javax.swing.UIManager;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+/**
+ * Titik masuk program Galeri Hewan.
+ * Dipisah dari GaleriHewan agar konfigurasi Look and Feel terjadi sebelum UI dibangun.
+ */
+public class Main {
+
+    // Method main adalah pintu masuk yang dipanggil saat program dijalankan
+    public static void main(String[] args) {
+        // Look and Feel sistem operasi dipasang lebih dulu agar bentuk tombol dan dialog sesuai gambar
+        try {
+            // Nama class LnF bawaan OS diambil agar tampilan mengikuti Windows/Linux/macOS pengguna
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            // Kegagalan memuat LnF tidak boleh menghentikan aplikasi, cukup memakai LnF default
+            System.err.println("Gagal memuat Look and Feel sistem: " + e.getMessage());
         }
+        // Frame dibuat setelah LnF siap supaya seluruh komponen mewarisi tampilan sistem
+        GaleriHewan frame = new GaleriHewan();
+        // Jendela baru ditampilkan di sini agar konstruktor tetap bisa dipakai untuk pengujian
+        frame.setVisible(true);
     }
 }
