@@ -3,10 +3,13 @@ import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import java.awt.*;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
 
 /**
  * Aplikasi Galeri Hewan - Praktikum PBOL Pertemuan 9 (Masalah 1).
@@ -31,6 +34,8 @@ public class GaleriHewan extends JFrame {
         setLocationRelativeTo(null);
         // Tombol X tidak boleh langsung menutup, karena harus lewat dialog konfirmasi lebih dulu
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        // Ikon kustom dipasang agar jendela mudah dikenali di taskbar, bukan ikon Java bawaan
+        setIconImage(buatIkonAplikasi());
         // BorderLayout dengan jarak dipakai agar tiap bagian frame punya ruang napas yang rapi
         setLayout(new BorderLayout(10, 10));
 
@@ -64,6 +69,8 @@ public class GaleriHewan extends JFrame {
         // Aksinya menampilkan pesan persis seperti pada gambar 4
         itemSapaSemua.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Semua hewan senang disapa olehmu!"));
+        // Shortcut Ctrl+S memudahkan pengguna menyapa semua hewan tanpa membuka menu
+        itemSapaSemua.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
         // Item ditambahkan lebih dulu agar posisinya di atas garis pemisah
         menuFile.add(itemSapaSemua);
         // Garis pemisah memisahkan aksi sapaan dari aksi keluar sesuai ketentuan
@@ -72,6 +79,8 @@ public class GaleriHewan extends JFrame {
         JMenuItem itemKeluar = new JMenuItem("Keluar");
         // Aksi ini memanggil method konfirmasi bersama, bukan menutup langsung
         itemKeluar.addActionListener(e -> konfirmasiKeluar());
+        // Shortcut Ctrl+Q menjadi kebiasaan umum untuk keluar dari aplikasi
+        itemKeluar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
         // Item keluar diletakkan di bawah separator
         menuFile.add(itemKeluar);
 
@@ -86,6 +95,8 @@ public class GaleriHewan extends JFrame {
                         + "- Klik tombol 'Sapa Mereka!' di bagian bawah untuk menyapa semuanya.",
                 "Petunjuk",
                 JOptionPane.INFORMATION_MESSAGE));
+        // Tombol F1 dipilih karena sudah lazim dipakai untuk membuka bantuan
+        itemCaraInteraksi.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
         // Item petunjuk menjadi satu-satunya isi menu Bantuan
         menuBantuan.add(itemCaraInteraksi);
 
@@ -197,6 +208,11 @@ public class GaleriHewan extends JFrame {
             // Klik pada gambar memunculkan sapaan khas hewan tersebut
             @Override
             public void mouseClicked(MouseEvent e) {
+                // Klik kanan tidak memicu sapaan, karena sudah ditangani popup menu
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    // Klik kanan diabaikan di sini agar tidak muncul dialog ganda
+                    return;
+                }
                 // Judul dialog menyebut nama hewan agar pengguna tahu siapa yang menyapa
                 JOptionPane.showMessageDialog(labelGambar,
                         nama + " berkata: \"" + sapaan + "\"",
@@ -204,6 +220,9 @@ public class GaleriHewan extends JFrame {
                         JOptionPane.INFORMATION_MESSAGE);
             }
         });
+
+        // Menu pintasan klik kanan diserahkan ke Swing agar perilakunya konsisten di semua platform
+        labelGambar.setComponentPopupMenu(buatPopupHewan(nama, suara, sapaan, labelGambar));
 
         // Gambar dimasukkan lebih dulu agar berada di atas label suara
         kartu.add(labelGambar);
@@ -215,6 +234,68 @@ public class GaleriHewan extends JFrame {
         return kartu;
     }
 
+    // Menu pintasan dibuat terpisah agar kartu tetap ringkas dan popup bisa dipakai ulang
+    private JPopupMenu buatPopupHewan(String nama, String suara, String sapaan, JComponent induk) {
+        // JPopupMenu adalah menu yang muncul di posisi kursor saat klik kanan
+        JPopupMenu popup = new JPopupMenu();
+        // Item sapaan memberi aksi yang sama dengan klik kiri pada gambar
+        JMenuItem itemSapa = new JMenuItem("Sapa " + nama);
+        // Aksi item membuka dialog sapaan yang identik dengan klik kiri
+        itemSapa.addActionListener(e -> JOptionPane.showMessageDialog(induk,
+                nama + " berkata: \"" + sapaan + "\"",
+                "Sapa " + nama,
+                JOptionPane.INFORMATION_MESSAGE));
+        // Item suara memberi tahu bunyi hewan tanpa membuka dialog sapaan
+        JMenuItem itemSuara = new JMenuItem("Suara: " + suara);
+        // Aksi ini menampilkan suara hewan dalam dialog ringkas
+        itemSuara.addActionListener(e -> JOptionPane.showMessageDialog(induk,
+                nama + " bersuara \"" + suara + "\"",
+                "Suara " + nama,
+                JOptionPane.INFORMATION_MESSAGE));
+        // Item sapaan diletakkan paling atas sebagai aksi utama
+        popup.add(itemSapa);
+        // Item suara menyusul di bawahnya sebagai informasi tambahan
+        popup.add(itemSuara);
+        // Menu dikembalikan untuk dipasang pada label gambar
+        return popup;
+    }
+
+    // Ikon aplikasi digambar sendiri agar tidak bergantung pada file gambar eksternal
+    private Image buatIkonAplikasi() {
+        // Ukuran 32 piksel cukup tajam untuk title bar maupun taskbar
+        int ukuran = 32;
+        // BufferedImage dipakai karena gambar dibuat langsung di memori
+        BufferedImage ikon = new BufferedImage(ukuran, ukuran, BufferedImage.TYPE_INT_ARGB);
+        // Graphics2D memberi kendali penuh atas bentuk dan warna ikon
+        Graphics2D g = ikon.createGraphics();
+        // Antialiasing membuat tepi ikon halus, tidak bergerigi
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        // Lingkaran biru menjadi latar ikon agar terlihat menonjol di title bar
+        g.setColor(WARNA_SOROT);
+        // Elips penuh memenuhi kanvas sebagai dasar ikon
+        g.fillOval(0, 0, ukuran, ukuran);
+        // Warna putih dipakai untuk simbol hewan di tengah ikon
+        g.setColor(Color.WHITE);
+        // Telinga kiri digambar sebagai segitiga agar bentuknya menyerupai kepala hewan
+        g.fillPolygon(new int[]{6, 12, 3}, new int[]{14, 8, 8}, 3);
+        // Telinga kanan dibuat simetris dengan telinga kiri
+        g.fillPolygon(new int[]{26, 20, 29}, new int[]{14, 8, 8}, 3);
+        // Kepala hewan digambar sebagai elips putih di tengah ikon
+        g.fillOval(7, 9, 18, 16);
+        // Mata kiri diberi warna gelap agar terbaca sebagai wajah
+        g.setColor(WARNA_SOROT);
+        // Mata kiri berukuran kecil dan bulat
+        g.fillOval(11, 15, 3, 3);
+        // Mata kanan dibuat sejajar dengan mata kiri
+        g.fillOval(18, 15, 3, 3);
+        // Hidung kecil di bawah mata melengkapi bentuk wajah
+        g.fillOval(14, 19, 4, 3);
+        // Sumber daya grafis dilepas agar tidak bocor
+        g.dispose();
+        // Ikon dikembalikan untuk dipasang pada frame
+        return ikon;
+    }
+
     // Tombol sapa membentang di bagian bawah dan menyapa ketiga hewan sekaligus
     private JButton buatTombolSapa() {
         // Teks tombol wajib sama persis dengan gambar referensi
@@ -223,6 +304,34 @@ public class GaleriHewan extends JFrame {
         tombol.setFont(tombol.getFont().deriveFont(Font.BOLD));
         // Kursor tangan menandakan tombol dapat diklik
         tombol.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        // Warna normal dicatat agar bisa dipulihkan setelah kursor meninggalkan tombol
+        final Color warnaTombolNormal = tombol.getBackground();
+        // Border normal ikut dicatat karena hover akan menggantinya sementara
+        final Border borderTombolNormal = tombol.getBorder();
+        // Efek hover tambahan memberi umpan balik visual sebelum tombol diklik
+        tombol.addMouseListener(new MouseAdapter() {
+            // Saat kursor masuk, tombol diberi warna sorotan agar terasa responsif
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                // Latar diwarnai lebih terang sebagai penanda tombol sedang disorot
+                tombol.setBackground(new Color(205, 228, 252));
+                // Border biru tipis memperjelas batas tombol saat disorot
+                tombol.setBorder(BorderFactory.createCompoundBorder(
+                        // Garis biru menjadi penanda sorotan yang jelas terlihat
+                        new LineBorder(WARNA_SOROT, 2),
+                        // Padding dipertahankan agar teks tombol tidak bergeser
+                        new EmptyBorder(3, 9, 3, 9)));
+            }
+
+            // Saat kursor keluar, tombol harus kembali ke tampilan LnF aslinya
+            @Override
+            public void mouseExited(MouseEvent e) {
+                // Warna latar dipulihkan agar tidak meninggalkan efek hover
+                tombol.setBackground(warnaTombolNormal);
+                // Border asli LnF dikembalikan supaya tampilan normal tidak berubah
+                tombol.setBorder(borderTombolNormal);
+            }
+        });
         // Aksi tombol menampilkan empat baris sapaan sesuai gambar 2
         tombol.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Halo teman-teman kecil!\n"
