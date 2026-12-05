@@ -36,6 +36,32 @@ public class GaleriHewan extends JFrame {
     // Ukuran sisi gambar hewan ditetapkan soal sebesar 190 piksel
     private static final int UKURAN_GAMBAR = 190;
 
+    // Teks pesan menu "Sapa Semua Hewan" disimpan sebagai konstanta agar persis sesuai soal
+    private static final String PESAN_SAPA_SEMUA = "Semua hewan senang disapa olehmu!";
+
+    // Teks petunjuk disatukan di satu konstanta agar tiga poinnya mudah diperiksa kesesuaiannya
+    private static final String PESAN_PETUNJUK =
+            // Poin pertama menjelaskan efek hover yang tersedia pada gambar hewan
+            "- Arahkan kursor (hover) ke gambar hewan untuk efek sorotan.\n"
+                    // Poin kedua menjelaskan bahwa tiap gambar dapat diklik untuk menyapa
+                    + "- Klik gambar hewan untuk menyapa masing-masing hewan.\n"
+                    // Poin ketiga menjelaskan fungsi tombol sapaan massal di bagian bawah
+                    + "- Klik tombol 'Sapa Mereka!' di bagian bawah untuk menyapa semuanya.";
+
+    // Teks empat baris sapaan pada tombol disimpan sebagai konstanta agar mudah dibaca
+    private static final String PESAN_SAPA_MEREKA =
+            // Baris pembuka menyapa ketiga hewan sekaligus
+            "Halo teman-teman kecil!\n"
+                    // Baris kedua menyebut suara anjing
+                    + "Anjing: Guk Guk!\n"
+                    // Baris ketiga menyebut suara kucing
+                    + "Kucing: Meow Meow!\n"
+                    // Baris keempat menyebut suara hamster
+                    + "Hamster: Ciittt Cittt!";
+
+    // Pesan konfirmasi keluar disimpan sebagai konstanta agar persis sesuai ketentuan soal
+    private static final String PESAN_KONFIRMASI_KELUAR = "Kamu yakin gamau sapa mereka :(";
+
     // Konstruktor merakit seluruh tampilan tanpa menampilkan jendela, agar frame bisa diuji sebelum tampil
     public GaleriHewan() {
         // Judul jendela wajib "Galeri Hewan" sesuai ketentuan soal
@@ -79,8 +105,7 @@ public class GaleriHewan extends JFrame {
         // Item ini menyapa semua hewan sekaligus lewat satu dialog
         JMenuItem itemSapaSemua = new JMenuItem("Sapa Semua Hewan");
         // Aksinya menampilkan pesan persis seperti pada gambar 4
-        itemSapaSemua.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Semua hewan senang disapa olehmu!"));
+        itemSapaSemua.addActionListener(e -> JOptionPane.showMessageDialog(this, PESAN_SAPA_SEMUA));
         // Shortcut Ctrl+S memudahkan pengguna menyapa semua hewan tanpa membuka menu
         itemSapaSemua.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
         // Item ditambahkan lebih dulu agar posisinya di atas garis pemisah
@@ -101,12 +126,7 @@ public class GaleriHewan extends JFrame {
         // Item petunjuk menampilkan tiga poin cara interaksi
         JMenuItem itemCaraInteraksi = new JMenuItem("Cara Interaksi");
         // Dialog diberi judul "Petunjuk" dan berisi tiga poin sesuai gambar 6
-        itemCaraInteraksi.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "- Arahkan kursor (hover) ke gambar hewan untuk efek sorotan.\n"
-                        + "- Klik gambar hewan untuk menyapa masing-masing hewan.\n"
-                        + "- Klik tombol 'Sapa Mereka!' di bagian bawah untuk menyapa semuanya.",
-                "Petunjuk",
-                JOptionPane.INFORMATION_MESSAGE));
+        itemCaraInteraksi.addActionListener(e -> JOptionPane.showMessageDialog(this, PESAN_PETUNJUK, "Petunjuk", JOptionPane.INFORMATION_MESSAGE));
         // Tombol F1 dipilih karena sudah lazim dipakai untuk membuka bantuan
         itemCaraInteraksi.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
         // Item petunjuk menjadi satu-satunya isi menu Bantuan
@@ -130,14 +150,11 @@ public class GaleriHewan extends JFrame {
         panel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
         // Kartu pertama adalah Anjing dengan suara dan sapaan khasnya
-        panel.add(buatKartuHewan("Anjing", "dog.jpg", "Guk Guk",
-                "Halo! Aku Anjing yang setia, guk guk!"));
+        panel.add(buatKartuHewan("Anjing", "dog.jpg", "Guk Guk", "Halo! Aku Anjing yang setia, guk guk!"));
         // Kartu kedua adalah Kucing, urutannya di tengah sesuai ketentuan soal
-        panel.add(buatKartuHewan("Kucing", "cat.jpg", "Meow Meow",
-                "Hai! Aku Kucing yang manis, meow meow!"));
+        panel.add(buatKartuHewan("Kucing", "cat.jpg", "Meow Meow", "Hai! Aku Kucing yang manis, meow meow!"));
         // Kartu ketiga adalah Hamster di sisi kanan
-        panel.add(buatKartuHewan("Hamster", "hamster.jpg", "Ciittt Cittt",
-                "Halo! Aku Hamster yang lincah, ciittt cittt!"));
+        panel.add(buatKartuHewan("Hamster", "hamster.jpg", "Ciittt Cittt", "Halo! Aku Hamster yang lincah, ciittt cittt!"));
         // Panel dikembalikan agar bisa dipasang di bagian tengah frame
         return panel;
     }
@@ -161,6 +178,7 @@ public class GaleriHewan extends JFrame {
         if (ikon != null) {
             // Ikon dipasang pada label agar bisa diberi mouse event
             labelGambar = new JLabel(ikon);
+        // Bila ikon gagal dimuat, tampilkan teks pengganti agar aplikasi tidak error
         } else {
             // Teks pengganti memakai nama file agar pengguna tahu file mana yang hilang
             labelGambar = new JLabel("[" + namaFile + " tidak ditemukan]");
@@ -174,9 +192,11 @@ public class GaleriHewan extends JFrame {
         // Kursor tangan menandakan gambar dapat diklik, sesuai ketentuan bagian D
         labelGambar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        // Border awal disimpan agar bisa dipulihkan persis saat kursor keluar
-        Border borderAwal = labelGambar.getBorder();
-
+        // Padding transparan dipasang sejak awal dengan tebal sama seperti border hover,
+        // supaya ukuran label tidak berubah (dan kartu tidak bergeser) saat border biru muncul
+        final Border borderNormal = new EmptyBorder(3, 3, 3, 3);
+        // Padding transparan langsung diterapkan agar kondisi awal dan hover berukuran sama
+        labelGambar.setBorder(borderNormal);
         // Label suara ditampilkan di bawah gambar dengan huruf tebal
         JLabel labelSuara = new JLabel(suara);
         // Huruf tebal membedakan label suara dari teks biasa lain di kartu
@@ -187,7 +207,7 @@ public class GaleriHewan extends JFrame {
         Color warnaTeksAwal = labelSuara.getForeground();
 
         // Warna dan border awal disalin ke variabel final agar dapat dipakai di dalam inner class
-        final Border borderNormal = borderAwal;
+        final Border borderNormalFinal = borderNormal;
         // Warna teks normal juga disalin agar anonymous class dapat membacanya
         final Color warnaNormal = warnaTeksAwal;
 
@@ -196,7 +216,8 @@ public class GaleriHewan extends JFrame {
             // Saat kursor masuk, kartu diberi sorotan agar terasa interaktif
             @Override
             public void mouseEntered(MouseEvent e) {
-                // Border biru tebal menjadi penanda visual bahwa gambar sedang disorot
+                // Border biru dipakai dengan tebal 3 piksel, sama seperti padding normal,
+                // sehingga ukuran label tetap dan tata letak kartu tidak bergeser
                 labelGambar.setBorder(new LineBorder(WARNA_SOROT, 3));
                 // Teks suara diwarnai biru agar sorotan konsisten dengan border
                 labelSuara.setForeground(WARNA_SOROT);
@@ -207,8 +228,9 @@ public class GaleriHewan extends JFrame {
             // Saat kursor keluar, seluruh efek sorotan harus hilang kembali
             @Override
             public void mouseExited(MouseEvent e) {
-                // Border dikembalikan ke kondisi semula agar tidak ada sisa sorotan
-                labelGambar.setBorder(borderNormal);
+                // Border dikembalikan ke padding transparan yang ukurannya sama,
+                // sehingga gambar tidak bergeser saat sorotan dihapus
+                labelGambar.setBorder(borderNormalFinal);
                 // Warna teks dipulihkan ke warna awal
                 labelSuara.setForeground(warnaNormal);
                 // Teks dikembalikan tanpa tanda seru, memakai nilai asli agar tidak menumpuk
@@ -224,10 +246,7 @@ public class GaleriHewan extends JFrame {
                     return;
                 }
                 // Judul dialog menyebut nama hewan agar pengguna tahu siapa yang menyapa
-                JOptionPane.showMessageDialog(labelGambar,
-                        nama + " berkata: \"" + sapaan + "\"",
-                        "Sapa " + nama,
-                        JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(labelGambar, nama + " berkata: \"" + sapaan + "\"", "Sapa " + nama, JOptionPane.INFORMATION_MESSAGE);
             }
         });
 
@@ -251,17 +270,11 @@ public class GaleriHewan extends JFrame {
         // Item sapaan memberi aksi yang sama dengan klik kiri pada gambar
         JMenuItem itemSapa = new JMenuItem("Sapa " + nama);
         // Aksi item membuka dialog sapaan yang identik dengan klik kiri
-        itemSapa.addActionListener(e -> JOptionPane.showMessageDialog(induk,
-                nama + " berkata: \"" + sapaan + "\"",
-                "Sapa " + nama,
-                JOptionPane.INFORMATION_MESSAGE));
+        itemSapa.addActionListener(e -> JOptionPane.showMessageDialog(induk, nama + " berkata: \"" + sapaan + "\"", "Sapa " + nama, JOptionPane.INFORMATION_MESSAGE));
         // Item suara memberi tahu bunyi hewan tanpa membuka dialog sapaan
         JMenuItem itemSuara = new JMenuItem("Suara: " + suara);
         // Aksi ini menampilkan suara hewan dalam dialog ringkas
-        itemSuara.addActionListener(e -> JOptionPane.showMessageDialog(induk,
-                nama + " bersuara \"" + suara + "\"",
-                "Suara " + nama,
-                JOptionPane.INFORMATION_MESSAGE));
+        itemSuara.addActionListener(e -> JOptionPane.showMessageDialog(induk, nama + " bersuara \"" + suara + "\"", "Suara " + nama, JOptionPane.INFORMATION_MESSAGE));
         // Item sapaan diletakkan paling atas sebagai aksi utama
         popup.add(itemSapa);
         // Item suara menyusul di bawahnya sebagai informasi tambahan
@@ -318,6 +331,9 @@ public class GaleriHewan extends JFrame {
         final Color warnaTombolNormal = tombol.getBackground();
         // Border normal ikut dicatat karena hover akan menggantinya sementara
         final Border borderTombolNormal = tombol.getBorder();
+        // Tebal border normal diukur agar border hover bisa memakai ukuran yang sama persis,
+        // sehingga ukuran tombol tidak berubah dan panel bawah tidak ikut bergeser
+        final Insets insetsNormal = borderTombolNormal != null ? borderTombolNormal.getBorderInsets(tombol) : new Insets(0, 0, 0, 0);
         // Efek hover tambahan memberi umpan balik visual sebelum tombol diklik
         tombol.addMouseListener(new MouseAdapter() {
             // Saat kursor masuk, tombol diberi warna sorotan agar terasa responsif
@@ -325,12 +341,13 @@ public class GaleriHewan extends JFrame {
             public void mouseEntered(MouseEvent e) {
                 // Latar diwarnai lebih terang sebagai penanda tombol sedang disorot
                 tombol.setBackground(new Color(205, 228, 252));
-                // Border biru tipis memperjelas batas tombol saat disorot
+                // Border biru memakai tebal yang sama dengan border asli, jadi ukuran tombol tetap
                 tombol.setBorder(BorderFactory.createCompoundBorder(
                         // Garis biru menjadi penanda sorotan yang jelas terlihat
-                        new LineBorder(WARNA_SOROT, 2),
-                        // Padding dipertahankan agar teks tombol tidak bergeser
-                        new EmptyBorder(3, 9, 3, 9)));
+                        new LineBorder(WARNA_SOROT, 1),
+                        // Padding dalam dikurangi setebal garis agar total tebal border tetap sama
+                        // dengan aslinya, sehingga ukuran tombol tidak berubah saat hover
+                        new EmptyBorder(Math.max(0, insetsNormal.top - 1), Math.max(0, insetsNormal.left - 1), Math.max(0, insetsNormal.bottom - 1), Math.max(0, insetsNormal.right - 1))));
             }
 
             // Saat kursor keluar, tombol harus kembali ke tampilan LnF aslinya
@@ -343,13 +360,7 @@ public class GaleriHewan extends JFrame {
             }
         });
         // Aksi tombol menampilkan empat baris sapaan sesuai gambar 2
-        tombol.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Halo teman-teman kecil!\n"
-                        + "Anjing: Guk Guk!\n"
-                        + "Kucing: Meow Meow!\n"
-                        + "Hamster: Ciittt Cittt!",
-                "Sapaan Terkirim",
-                JOptionPane.INFORMATION_MESSAGE));
+        tombol.addActionListener(e -> JOptionPane.showMessageDialog(this, PESAN_SAPA_MEREKA, "Sapaan Terkirim", JOptionPane.INFORMATION_MESSAGE));
         // Tombol dikembalikan agar dipasang pada posisi SOUTH frame
         return tombol;
     }
@@ -357,10 +368,7 @@ public class GaleriHewan extends JFrame {
     // Method tunggal ini dipakai oleh tombol X jendela maupun menu Keluar
     private void konfirmasiKeluar() {
         // Dialog Ya/Tidak dipakai agar pengguna bisa membatalkan penutupan jendela
-        int pilihan = JOptionPane.showConfirmDialog(this,
-                "Kamu yakin gamau sapa mereka :(",
-                "Konfirmasi Keluar",
-                JOptionPane.YES_NO_OPTION);
+        int pilihan = JOptionPane.showConfirmDialog(this, PESAN_KONFIRMASI_KELUAR, "Konfirmasi Keluar", JOptionPane.YES_NO_OPTION);
         // Program hanya berhenti bila pengguna memilih Ya
         if (pilihan == JOptionPane.YES_OPTION) {
             // Keluar dari aplikasi setelah konfirmasi disetujui
@@ -379,8 +387,7 @@ public class GaleriHewan extends JFrame {
             return null;
         }
         // Gambar diskalakan ke 190x190 dengan interpolasi halus agar tidak pecah
-        Image diskalakan = asli.getImage()
-                .getScaledInstance(UKURAN_GAMBAR, UKURAN_GAMBAR, Image.SCALE_SMOOTH);
+        Image diskalakan = asli.getImage().getScaledInstance(UKURAN_GAMBAR, UKURAN_GAMBAR, Image.SCALE_SMOOTH);
         // Ikon hasil skala dikembalikan dalam ukuran tepat sesuai ketentuan
         return new ImageIcon(diskalakan);
     }

@@ -13,6 +13,7 @@ public class Main {
         try {
             // Nama class LnF bawaan OS diambil agar tampilan mengikuti Windows/Linux/macOS pengguna
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        // Penanganan gagal memuat LnF: aplikasi tetap jalan dengan LnF default
         } catch (Exception e) {
             // Kegagalan memuat LnF tidak boleh menghentikan aplikasi, cukup memakai LnF default
             System.err.println("Gagal memuat Look and Feel sistem: " + e.getMessage());
